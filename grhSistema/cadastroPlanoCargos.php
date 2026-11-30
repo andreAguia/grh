@@ -84,6 +84,7 @@ if ($acesso) {
                                        end,
                                       idPlano,
                                       idPlano,
+                                      idPlano,
                                       idPlano
                                  FROM tbplano
                                 WHERE numDecreto LIKE '%{$parametro}%'
@@ -116,22 +117,22 @@ if ($acesso) {
     # Dá acesso a exclusão somente ao administrador
     if (Verifica::acesso($idUsuario, 1)) {
         $objeto->set_linkExcluir('?fase=excluir');
-        $objeto->set_label(["id", "Decreto / Lei", "Servidores", "Data do Decreto / Lei", "Publicação no DOERJ", "Data da Vigência", "Plano Atual", "DO", "Tabela", "Gerenciar"]);
+        $objeto->set_label(["id", "Decreto / Lei", "Servidores", "Data do Decreto / Lei", "Publicação no DOERJ", "Data da Vigência", "Plano Atual", "Servidores", "DO", "Tabela", "Gerenciar"]);
     } else {
-        $objeto->set_label(["id", "Decreto / Lei", "Servidores", "Data do Decreto / Lei", "Publicação no DOERJ", "Data da Vigência", "Plano Atual", "DO", "Tabela"]);
+        $objeto->set_label(["id", "Decreto / Lei", "Servidores", "Data do Decreto / Lei", "Publicação no DOERJ", "Data da Vigência", "Plano Atual", "Servidores", "DO", "Tabela"]);
     }
 
     # Parametros da tabela    
     $objeto->set_align(["center", "left"]);
     $objeto->set_funcao([null, null, null, "date_to_php", "date_to_php", "date_to_php"]);
-    $objeto->set_classe([null, null, null, null, null, null, null, 'PlanoCargos', 'PlanoCargos']);
-    $objeto->set_metodo([null, null, null, null, null, null, null, 'exibeLei', 'exibeBotaoTabela']);
+    $objeto->set_classe([null, null, null, null, null, null, null, 'PlanoCargos', 'PlanoCargos', 'PlanoCargos']);
+    $objeto->set_metodo([null, null, null, null, null, null, null, "get_numServidoresPlano", 'exibeLei', 'exibeBotaoTabela']);
 
     # Botão de Gerenciar Tabela (somente admin)
     if (Verifica::acesso($idUsuario, 1)) {
         $link = new Link(null, '?fase=gerenciaTabela&id=', 'Gerencia Tabela');
         $link->set_imagem(PASTA_FIGURAS . 'gerenciar.png', 20, 20);
-        $objeto->set_link([null, null, null, null, null, null, null, null, null, $link]);
+        $objeto->set_link([null, null, null, null, null, null, null, null, null, null, $link]);
     }
 
     $objeto->set_formatacaoCondicional(array(
@@ -247,7 +248,7 @@ if ($acesso) {
             break;
 
         ################################################################
-        
+
         case "incluir" :
             set_session('idPlano');
             $id = null;

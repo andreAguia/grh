@@ -781,5 +781,28 @@ class PlanoCargos {
         return $row[0];
     }
 
-    #####################################################
+    ###########################################################
+
+    public function get_numServidoresPlano($idPlano = null) {
+        /**
+         * Retorna o numero de servidores ativos que estão com o salário atual neste plano
+         * 
+         * @param $idPlano integer null o $idPlano
+         * 
+         */
+        if (empty($idPlano)) {
+            return null;
+        } else {
+            # Pega os planos cadastrados
+            $select = "SELECT distinct idServidor, MAX(dtPublicacao)
+                         FROM tbprogressao JOIN tbclasse USING (idClasse)
+                        WHERE tbclasse.idPlano = {$idPlano}
+                     GROUP BY idServidor ORDER BY dtPublicacao";
+            
+            $pessoal = new Pessoal();
+            return $pessoal->count($select, false);
+        }
+    }
+
+    ###########################################################
 }

@@ -275,7 +275,6 @@ if ($acesso) {
                 tituloTable("Área de Pasta Funcional dos Servidores");
                 callout("Nenhum Resgistro encontrado", "secondary");
             }
-
             break;
 
         ################################################################

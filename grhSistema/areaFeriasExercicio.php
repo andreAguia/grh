@@ -39,6 +39,7 @@ if ($acesso) {
 
     # Pega os parâmetros
     $parametroAno = post('parametroAno', get_session('parametroAno', date("Y")));
+    $parametroStatus = post('parametroStatus', get_session('parametroStatus', 'Todos'));
     $parametroLotacao = post('parametroLotacao', get_session('parametroLotacao', $pessoal->get_idLotacao($intra->get_idServidor($idUsuario))));
     $parametroSituacao = post('parametroSituacao', get_session('parametroSituacao', 1));
     $parametroPerfil = post('parametroPerfil', get_session('parametroPerfil'));
@@ -46,6 +47,7 @@ if ($acesso) {
 
     # Joga os parâmetros par as sessions
     set_session('parametroAno', $parametroAno);
+    set_session('parametroStatus', $parametroStatus);
     set_session('parametroLotacao', $parametroLotacao);
     set_session('parametroSituacao', $parametroSituacao);
     set_session('parametroPerfil', $parametroPerfil);
@@ -128,6 +130,7 @@ if ($acesso) {
 
     # Dias
     $result = $lista1->getArrayPorDia();
+    $listaDias = ["Todos", "Menos que 30", "Exatamente 30", "Mais que 30"];
     if (!is_null($result)) {
         array_unshift($result, 'Todos');
     }
@@ -135,7 +138,7 @@ if ($acesso) {
     $controle = new Input('parametroDias', 'combo', 'Dias:', 1);
     $controle->set_size(30);
     $controle->set_title('Filtra por Dias de férias');
-    $controle->set_array($result);
+    $controle->set_array($listaDias);
     $controle->set_valor($parametroDias);
     $controle->set_onChange('formPadrao.submit();');
     $controle->set_linha(1);

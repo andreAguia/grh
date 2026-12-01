@@ -240,73 +240,64 @@ class ListaFerias {
      */
     public function showPorDia() {
 
-        # Exibe os servidores desse setor
-        $servset1 = $this->getServidoresComTotalDiasFerias();   // Os que pediram férias
-        $servset2 = $this->getServidoresSemFerias();            // Os que não pediram férias
-
-        if ($this->situacao == 1 OR is_null($this->situacao)) {
-
-            IF (is_null($this->dias)) {
-                $resultado = array_merge_recursive($servset2, $servset1); // Junta os dois
-            } else {
-                if ($this->dias == 0) {
-                    $resultado = $servset2;
-                } else {
-                    $resultado = $servset1;
-                }
-            }
+        IF (is_null($this->dias)) {
+            $servset1 = $this->getServidoresComTotalDiasFerias();   // Os que pediram férias
+            $servset2 = $this->getServidoresSemFerias();            // Os que não pediram férias
+            $resultado = array_merge_recursive($servset2, $servset1); // Junta os dois
         } else {
-            $resultado = $servset1;
+            if ($this->dias == "Mais que 30") {
+                $resultado = $this->getServidoresComMais30DiasFerias();   // Mais que 30
+            } elseif ($this->dias == "Menos que 30") {
+                $resultado = $this->getServidoresComMenos30DiasFerias();   // Menos de 30
+            } elseif ($this->dias == "Exatamente 30") {
+                $resultado = $this->getServidoresCom30DiasFerias();   // com 30
+            }
         }
 
         # Pega o tatal de servidores
         $totalServidores = count($resultado);
 
-        # Monta a tabela de Servidores.
-        if ($totalServidores > 0) {
+        # Ordena o array
+        $resultadoOrdenado = array_sort($resultado, 'nome', SORT_ASC);
 
-            # Ordena o array
-            $resultadoOrdenado = array_sort($resultado, 'nome', SORT_ASC);
+        $tabela = new Tabela();
+        $tabela->set_titulo("Ano Exercício: " . $this->anoExercicio);
+        $tabela->set_subtitulo("Agrupados pelo Total de Dias");
+        $tabela->set_label(["Id", "Servidor", "Lotação", "Admissão", "Dias", "Situação", "Pendências"]);
+        $tabela->set_classe([null, "pessoal", "pessoal", null, null, null, "Ferias"]);
 
-            $tabela = new Tabela();
-            $tabela->set_titulo("Ano Exercício: " . $this->anoExercicio);
-            $tabela->set_subtitulo("Agrupados pelo Total de Dias");
-            $tabela->set_label(["Id", "Servidor", "Lotação", "Admissão", "Dias", "Situação", "Pendências"]);
-            $tabela->set_classe([null, "pessoal", "pessoal", null, null, null, "Ferias"]);
-
-            # Exibe o órgão quando for cedido
-            if ($this->lotacao == 113) {
-                $tabela->set_metodo([null, "get_nomeECargoELotacaoEPerfil", "get_lotacaoSimples", null, null, null, "exibeFeriasPendentes"]);
-            } else {
-                $tabela->set_metodo([null, "get_nomeECargoEPerfil", "get_lotacaoSimples", null, null, null, "exibeFeriasPendentes"]);
-            }
-
-            $tabela->set_funcao([null, null, null, "date_to_php", null, "get_situacao"]);
-            $tabela->set_align(["center", "left", "left"]);
-            $tabela->set_idCampo('idServidor');
-            $tabela->set_formatacaoCondicional(array(
-                array('coluna' => 4,
-                    'valor' => 30,
-                    'operador' => '>',
-                    'id' => 'problemas'),
-                array('coluna' => 4,
-                    'valor' => 30,
-                    'operador' => '=',
-                    'id' => 'certo'),
-                array('coluna' => 4,
-                    'valor' => 30,
-                    'operador' => '<',
-                    'id' => 'faltando')));
-
-            if ($this->permiteEditar) {
-                $tabela->set_editar('?fase=editaServidorFerias&id=');
-                $tabela->set_nomeColunaEditar("Acessar");
-                $tabela->set_editarBotao("olho.png");
-            }
-
-            $tabela->set_conteudo($resultadoOrdenado);
-            $tabela->show();
+        # Exibe o órgão quando for cedido
+        if ($this->lotacao == 113) {
+            $tabela->set_metodo([null, "get_nomeECargoELotacaoEPerfil", "get_lotacaoSimples", null, null, null, "exibeFeriasPendentes"]);
+        } else {
+            $tabela->set_metodo([null, "get_nomeECargoEPerfil", "get_lotacaoSimples", null, null, null, "exibeFeriasPendentes"]);
         }
+
+        $tabela->set_funcao([null, null, null, "date_to_php", null, "get_situacao"]);
+        $tabela->set_align(["center", "left", "left"]);
+        $tabela->set_idCampo('idServidor');
+        $tabela->set_formatacaoCondicional(array(
+            array('coluna' => 4,
+                'valor' => 30,
+                'operador' => '>',
+                'id' => 'problemas'),
+            array('coluna' => 4,
+                'valor' => 30,
+                'operador' => '=',
+                'id' => 'certo'),
+            array('coluna' => 4,
+                'valor' => 30,
+                'operador' => '<',
+                'id' => 'faltando')));
+
+        if ($this->permiteEditar) {
+            $tabela->set_editar('?fase=editaServidorFerias&id=');
+            $tabela->set_nomeColunaEditar("Acessar");
+            $tabela->set_editarBotao("olho.png");
+        }
+
+        $tabela->set_conteudo($resultadoOrdenado);
+        $tabela->show();
     }
 
     ###########################################################
@@ -464,9 +455,9 @@ class ListaFerias {
         GROUP BY tbpessoa.nome";
 
         # dias
-        if (!is_null($this->dias)) {
-            $select .= " HAVING soma = {$this->dias}";
-        }
+//        if (!is_null($this->dias)) {
+//            $select .= " HAVING soma = {$this->dias}";
+//        }
 
         $select .= " ORDER BY soma,tbpessoa.nome)";
 
@@ -664,6 +655,189 @@ class ListaFerias {
         if ($totalSem > 0) {
             $retorno[] = "0";
         }
+
+        return $retorno;
+    }
+
+    ###########################################################
+
+    /**
+     * Método getServidoresComMenos30DiasFerias
+     * 
+     * Informa array com todos os servidores que tem menos de 30 dias férias desse setor e o total de dias
+     *
+     */
+    private function getServidoresComMenos30DiasFerias() {
+        # Conecta com o banco de dados
+        $servidor = new Pessoal();
+
+        $select = "SELECT tbservidor.idFuncional,
+                            tbservidor.idServidor,
+                            tbservidor.idServidor,
+                            tbservidor.dtAdmissao,
+                            sum(numDias) AS somatorio,
+                            tbservidor.idServidor,
+                            tbservidor.idServidor,
+                            tbpessoa.nome as nome
+                       FROM tbpessoa LEFT JOIN tbservidor USING (idPessoa)
+                                     LEFT JOIN tbferias USING (idServidor)
+                                         JOIN tbhistlot USING (idServidor)
+                                         JOIN tblotacao ON (tbhistlot.lotacao=tblotacao.idLotacao)
+                     WHERE tbhistlot.data = (select max(data) from tbhistlot where tbhistlot.idServidor = tbservidor.idServidor)
+                       AND anoExercicio = {$this->anoExercicio}";
+
+        # Verifica se tem filtro por lotação
+        if (!is_null($this->lotacao)) {
+            if (is_numeric($this->lotacao)) {
+                $select .= " AND (tblotacao.idlotacao = {$this->lotacao})";
+            } else { # senão é uma diretoria genérica
+                $select .= " AND (tblotacao.DIR = '{$this->lotacao}')";
+            }
+        }
+
+        # Verifica se tem filtro por situação
+        if (!is_null($this->situacao)) {
+            $select .= " AND situacao = {$this->situacao}";
+        }
+
+        # Verifica se tem filtro por perfil
+        if (!is_null($this->perfil)) {
+            $select .= " AND idPerfil = {$this->perfil}";
+        }
+
+        $select .= " 
+                GROUP BY 
+                    tbservidor.idFuncional, 
+                    tbservidor.idServidor, 
+                    tbservidor.dtAdmissao, 
+                    tbpessoa.nome 
+                HAVING somatorio < 30 
+                ORDER BY somatorio, tbpessoa.nome";
+
+        # Pega os dados do banco
+        $retorno = $servidor->select($select, true);
+
+        return $retorno;
+    }
+
+    ###########################################################
+
+    /**
+     * Método getServidoresComMais30DiasFerias
+     * 
+     * Informa array com todos os servidores que tem menos de 30 dias férias desse setor e o total de dias
+     *
+     */
+    private function getServidoresComMais30DiasFerias() {
+        # Conecta com o banco de dados
+        $servidor = new Pessoal();
+
+        $select = "SELECT tbservidor.idFuncional,
+                            tbservidor.idServidor,
+                            tbservidor.idServidor,
+                            tbservidor.dtAdmissao,
+                            sum(numDias) AS somatorio,
+                            tbservidor.idServidor,
+                            tbservidor.idServidor,
+                            tbpessoa.nome as nome
+                       FROM tbpessoa LEFT JOIN tbservidor USING (idPessoa)
+                                     LEFT JOIN tbferias USING (idServidor)
+                                         JOIN tbhistlot USING (idServidor)
+                                         JOIN tblotacao ON (tbhistlot.lotacao=tblotacao.idLotacao)
+                     WHERE tbhistlot.data = (select max(data) from tbhistlot where tbhistlot.idServidor = tbservidor.idServidor)
+                       AND anoExercicio = {$this->anoExercicio}";
+
+        # Verifica se tem filtro por lotação
+        if (!is_null($this->lotacao)) {
+            if (is_numeric($this->lotacao)) {
+                $select .= " AND (tblotacao.idlotacao = {$this->lotacao})";
+            } else { # senão é uma diretoria genérica
+                $select .= " AND (tblotacao.DIR = '{$this->lotacao}')";
+            }
+        }
+
+        # Verifica se tem filtro por situação
+        if (!is_null($this->situacao)) {
+            $select .= " AND situacao = {$this->situacao}";
+        }
+
+        # Verifica se tem filtro por perfil
+        if (!is_null($this->perfil)) {
+            $select .= " AND idPerfil = {$this->perfil}";
+        }
+
+        $select .= " 
+                GROUP BY 
+                    tbservidor.idFuncional, 
+                    tbservidor.idServidor, 
+                    tbservidor.dtAdmissao, 
+                    tbpessoa.nome 
+                HAVING somatorio > 30 
+                ORDER BY somatorio, tbpessoa.nome";
+
+        # Pega os dados do banco
+        $retorno = $servidor->select($select, true);
+
+        return $retorno;
+    }
+
+    ###########################################################
+
+    /**
+     * Método getServidoresCom30DiasFerias
+     * 
+     * Informa array com todos os servidores que tem exatamente 30 dias férias desse setor e o total de dias
+     *
+     */
+    private function getServidoresCom30DiasFerias() {
+        # Conecta com o banco de dados
+        $servidor = new Pessoal();
+
+        $select = "SELECT tbservidor.idFuncional,
+                            tbservidor.idServidor,
+                            tbservidor.idServidor,
+                            tbservidor.dtAdmissao,
+                            sum(numDias) AS somatorio,
+                            tbservidor.idServidor,
+                            tbservidor.idServidor,
+                            tbpessoa.nome as nome
+                       FROM tbpessoa LEFT JOIN tbservidor USING (idPessoa)
+                                     LEFT JOIN tbferias USING (idServidor)
+                                         JOIN tbhistlot USING (idServidor)
+                                         JOIN tblotacao ON (tbhistlot.lotacao=tblotacao.idLotacao)
+                     WHERE tbhistlot.data = (select max(data) from tbhistlot where tbhistlot.idServidor = tbservidor.idServidor)
+                       AND anoExercicio = {$this->anoExercicio}";
+
+        # Verifica se tem filtro por lotação
+        if (!is_null($this->lotacao)) {
+            if (is_numeric($this->lotacao)) {
+                $select .= " AND (tblotacao.idlotacao = {$this->lotacao})";
+            } else { # senão é uma diretoria genérica
+                $select .= " AND (tblotacao.DIR = '{$this->lotacao}')";
+            }
+        }
+
+        # Verifica se tem filtro por situação
+        if (!is_null($this->situacao)) {
+            $select .= " AND situacao = {$this->situacao}";
+        }
+
+        # Verifica se tem filtro por perfil
+        if (!is_null($this->perfil)) {
+            $select .= " AND idPerfil = {$this->perfil}";
+        }
+
+        $select .= " 
+                GROUP BY 
+                    tbservidor.idFuncional, 
+                    tbservidor.idServidor, 
+                    tbservidor.dtAdmissao, 
+                    tbpessoa.nome 
+                HAVING somatorio = 30 
+                ORDER BY somatorio, tbpessoa.nome";
+
+        # Pega os dados do banco
+        $retorno = $servidor->select($select, true);
 
         return $retorno;
     }

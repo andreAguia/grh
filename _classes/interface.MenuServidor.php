@@ -47,10 +47,12 @@ class MenuServidor {
         $grid = new Grid();
 
         # Órgão de um servidor cedido
-        if (!is_null($this->orgaoCedido)) {
-            $grid->abreColuna(12);
-            $this->moduloOrgaoCedido();
-            $grid->fechaColuna();
+        if ($this->perfilTipo <> "Outros") { // Ser não for estagiário ou bolsista
+            if (!is_null($this->orgaoCedido)) {
+                $grid->abreColuna(12);
+                $this->moduloOrgaoCedido();
+                $grid->fechaColuna();
+            }
         }
 
         # Ocorrências e Vinculos
@@ -86,40 +88,46 @@ class MenuServidor {
         }
 
         # Foto
-        $grid->abreColuna(4, 6, 2);
-        $this->moduloFoto();
-        $grid->fechaColuna();
-
-        # Funcionais
-        $grid->abreColuna(12, 6, 6);
-        $this->moduloFuncionais();
+        if ($this->perfilTipo <> "Outros") { // Ser não for estagiário ou bolsista
+            $grid->abreColuna(4, 6, 2);
+            $this->moduloFoto();
+            $grid->fechaColuna();
+        }
 
         # Mostra os ramais se for bolsista
         if ($this->perfilTipo == "Outros") { // Ser for estagiário ou bolsista
             if ($situacao == "Ativo") {
+                $grid->abreColuna(12, 6, 6);
                 $this->moduloRamais();
+                $grid->fechaColuna();
+
+                $grid->abreColuna(12, 6, 6);
                 $this->moduloChefiaImediata();
+                $grid->fechaColuna();
             }
         }
+
+        # Funcionais
+        $grid->abreColuna(12, 6, 6);
+        $this->moduloFuncionais();
         $grid->fechaColuna();
 
-        # Pessoais 
+        # Pessoais
+        if ($this->perfilTipo <> "Outros") { // Ser não for estagiário ou bolsista
         $grid->abreColuna(8, 6, 3);
+        }else{
+            $grid->abreColuna(12, 6, 6);
+        }
         $this->moduloPessoais();
         $grid->fechaColuna();
 
         # Documentos e Benefícios
-        $grid->abreColuna(8, 6, 3);
-
-        $this->moduloPasta();
-
         if ($this->perfilTipo <> "Outros") { // Ser não for estagiário ou bolsista
+            $grid->abreColuna(8, 6, 3);
+            $this->moduloPasta();
             $this->moduloBeneficios();
-        } else {
-            br(15);
+            $grid->fechaColuna();
         }
-
-        $grid->fechaColuna();
 
         # Financeiro
         if ($this->perfilTipo <> "Outros") { // Ser não for estagiário ou bolsista

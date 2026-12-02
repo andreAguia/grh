@@ -75,7 +75,7 @@ class Pessoal extends Bd {
         parent::gravar($campos, $valor, $idValor, $tabela, $idCampo, $alerta);
 
         # Gera, se necessário, o arquivo csv
-        $this->geraCsvInfo($tabela);
+        #$this->geraCsvInfo($tabela);
     }
 
     ###########################################################

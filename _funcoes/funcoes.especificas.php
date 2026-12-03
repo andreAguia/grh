@@ -757,7 +757,7 @@ function get_nomeSimples($nome) {
     # Verifica se o nome em questao e composto e insere o segundo nome
     if (in_array($parte[0], $nomesPegaSegundo)) {
         $nomeSimples = $parte[0] . " " . $parte[1];
-    }elseif (in_array($parte[0], $nomesPegaUltimo)) {
+    } elseif (in_array($parte[0], $nomesPegaUltimo)) {
         $nomeSimples = $parte[0] . " " . end($parte);
     } else {
         $nomeSimples = $parte[0];
@@ -1602,8 +1602,13 @@ function exibeDadosPetec($idServidor) {
 
 function exibeQuadroPetec($idServidor) {
 
+    $div = new Div("divPortaria");
+    $div->abre();
+
     $petec = new Petec();
     $petec->exibeQuadroPetec($idServidor);
+
+    $div->fecha();
 }
 
 ###########################################################

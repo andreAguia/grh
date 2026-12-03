@@ -346,11 +346,16 @@ if ($acesso) {
             'linha' => 5)));
 
     # Edita inscrição
-    $botao1 = new Link("Editar Inscrição Petec", "servidorPetec.php");
+    $botao1 = new Link("Inscrição Petec", "servidorPetec.php");
     $botao1->set_class('success button');
 
+    # Portarias
+    $botaoPort = new Link("Portarias Petec", "servidorPetec.php");
+    $botaoPort->set_class('button');
+    $botaoPort->set_onClick("abreFechaDivId('divPortaria');");
+
     # Relatórios Petec
-    $botaoPetec = new Link("Relatório do Petec", "?fase=relatorioPetec");
+    $botaoPetec = new Link("Relatório Petec", "?fase=relatorioPetec");
     $botaoPetec->set_class('button');
     $botaoPetec->set_target("_blank");
 
@@ -363,9 +368,9 @@ if ($acesso) {
 
     # A princípio somente administradores cadastram a inscrição
     if (Verifica::acesso($idUsuario, 1)) {
-        $objeto->set_botaoListarExtra(array($botaoRel, $botao1, $botaoPetec));
+        $objeto->set_botaoListarExtra([$botaoRel, $botaoPort, $botao1, $botaoPetec]);
     } else {
-        $objeto->set_botaoListarExtra(array($botaoRel, $botaoPetec));
+        $objeto->set_botaoListarExtra([$botaoRel, $botaoPort, $botaoPetec]);
     }
 
     # Log
@@ -387,7 +392,7 @@ if ($acesso) {
         $botao->set_title("Faz o Upload do {$nome}");
         $botao->set_target("_blank");
 
-        $objeto->set_botaoEditarExtra([$botao]);
+        $objeto->set_botaoEditarExtra([$botao, $botaoPort]);
     }
 
     ################################################################

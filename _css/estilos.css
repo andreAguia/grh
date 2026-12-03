@@ -387,7 +387,7 @@ p#pPetecLabel{
 }
 
 p#pPetecLabel2{
-    padding: 0px;    
+    padding: 0px;
     margin: 0px;
     margin-top: 2px;
     font-size: 10px;
@@ -409,6 +409,10 @@ p#pPetecTema{
     font-size: 12px;
     text-align: center;
     color: blue;
+}
+
+div#divPortaria{
+    display: none;
 }
 
 /*******************************************

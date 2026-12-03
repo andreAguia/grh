@@ -2614,7 +2614,7 @@ class PrevisaoAposentadoria {
             $painel1->abre();
         }
 
-        $aposentadoria = new Aposentadoria();
+        $afastamentos = new Afastamentos();
 
         # Exibe os afastamentos que interrompem o tempo de contribuição
         if ($afastamentos->get_tempoAfastamentoSuspendeTempoServicoSemContribuicao($idServidor) > 0) {

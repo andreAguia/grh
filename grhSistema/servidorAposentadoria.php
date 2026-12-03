@@ -121,7 +121,7 @@ if ($acesso) {
         get_DadosServidor($idServidorPesquisado);
     }
 
-    if ($fase <> "editarCtcInss") {
+    if (substr($fase, 0, 9) <> "relatorio" AND $fase <> "editarCtcInss") {
         # Exibe o alerta de entrega do ctc Inss
         $aposentadoria->exibe_alertaEntregaCtc($idServidorPesquisado);
     }

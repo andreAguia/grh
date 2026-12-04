@@ -88,7 +88,7 @@ $parametroAgrupamento = post('parametroAgrupamento', '---');
 $subTitulo = null;
 
 # Permissão de Acesso
-$acesso = Verifica::acesso($idUsuario, [1, 9, 10]);
+$acesso = Verifica::acesso($idUsuario, [1, 2, 9, 10]);
 
 if ($acesso) {
     # Conecta ao Banco de Dados

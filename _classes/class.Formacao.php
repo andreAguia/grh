@@ -476,7 +476,7 @@ class Formacao {
          * Informa se o servidor tem apenas 1 tema
          */
         # Monta o Select
-        $select = "SELECT COUNT(DISTINCT tema)
+        $select = "SELECT DISTINCT tema
                      FROM tbformacao LEFT JOIN tbservidor USING (idPessoa)
                     WHERE idServidor = {$idServidor}
                       AND (tbformacao.marcador1 = 8 OR
@@ -486,12 +486,17 @@ class Formacao {
                       AND tema IS NOT NULL";
 
         $pessoal = new Pessoal();
-        $numTemas = $pessoal->select($select, false);
-
-        if ($numTemas[0] == 1) {
-            return true;
-        } else {
+        $temas = $pessoal->select($select);
+        $numTemas = $pessoal->count($select);
+        
+        if (!in_array("IA E LGPD", $temas)) {
             return false;
+        } else {
+            if ($numTemas[0] == 1) {
+                return true;
+            } else {
+                return false;
+            }
         }
     }
 
@@ -506,7 +511,7 @@ class Formacao {
         $select = "SELECT COUNT(*)
                      FROM tbformacao
                     WHERE habilitacao = '{$nome}'";
-        
+
         $pessoal = new Pessoal();
         return $pessoal->select($select, false)[0];
     }

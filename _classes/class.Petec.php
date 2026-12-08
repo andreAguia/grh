@@ -807,7 +807,7 @@ class Petec {
             if ($item[0] == 8) {
                 $temas = $this->get_temas($idServidor, $item[0]);
             }
-
+           
             # Pega os valores
             $horasInformadas = $dados[0];
             $minutosInformados = $dados[1];
@@ -836,7 +836,7 @@ class Petec {
                     // Que tem regra do tema do curso
                     if ($item[0] == 8) {
                         // Verifica se o array tem IA
-                        if (in_array("IA", array_column($temas, 'tema')) AND in_array("LGPD", array_column($temas, 'tema'))) {
+                        if (in_array("IA", array_column($temas, 'tema')) AND in_array("LGPD", array_column($temas, 'tema')) OR in_array("IA E LGPD", array_column($temas, 'tema'))) {
                             p("Situação OK", "pHoraOk");
                         } else {
                             p("Não Tem os Dois Temas Exigidos na Portaria", "pHorasFaltam");

@@ -291,7 +291,7 @@ if ($acesso) {
         array('nome' => 'tema',
             'label' => 'Tema:',
             'tipo' => 'combo',
-            'array' => [null, "IA", "LGPD", "Acolhimento", "Governança"],
+            'array' => [null, "IA", "LGPD", "IA E LGPD","Acolhimento", "Governança"],
             'size' => 5,
             'col' => 2,
             'title' => 'Tema do Curso. Exigido pela portaria Petec 518/26 .',

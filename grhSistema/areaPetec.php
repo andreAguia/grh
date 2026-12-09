@@ -361,6 +361,10 @@ if ($acesso) {
         ################################################################
 
         case "exibeLista2" :
+            
+            /*
+             * Coluna Lateral
+             */
 
             # Quadro de Quantidades            
             $listaPetec = new ListaPetec($parametroMarcador, $parametroLotacao, $parametroInscricao, $linkservidor);
@@ -384,6 +388,10 @@ if ($acesso) {
             $grid->fechaColuna();
 
             ##############
+            
+            /*
+             * Coluna Principal
+             */
 
             $grid->abreColuna(12, 12, 9);
 

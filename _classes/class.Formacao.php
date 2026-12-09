@@ -487,10 +487,10 @@ class Formacao {
 
         $pessoal = new Pessoal();
         $temas = $pessoal->select($select);
-        $numTemas = $pessoal->count($select);        
+        $numTemas = $pessoal->count($select);
         
-        # Verifica se Tem só um tema e descarta quando for IA e LGPD
-        if (in_array("IA E LGPD", $temas)) {            
+        # Verifica se Tem só um tema e descarta quando for IA e LGPD        
+        if (in_array('IA E LGPD', array_column($temas, 'tema'))) {  
             return false;
         } else {
             if ($numTemas == 1) {
